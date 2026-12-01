@@ -1,28 +1,32 @@
-# TODO: a Deployment that runs 3 replicas of YOUR image.
-#
-# Requirements for this assignment:
-#   - replicas must be 3.
-#   - the container serves on port 8080.
-#   - the image must come from Docker Hub, built by your pipeline.
-#   - the selector must match the labels in the Pod template.
-#
-# Docs: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: # TODO
+  name: clo835-app
 spec:
-  replicas: # TODO  (3)
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
   selector:
     matchLabels:
-      app: # TODO
+      app: clo835-app
   template:
     metadata:
       labels:
-        app: # TODO
+        app: clo835-app
     spec:
       containers:
-        - name: # TODO
-          image: # TODO  e.g. <your-dockerhub-username>/<repo>:0.2
+        - name: web
+          image: aneeta3021/clo835-assignment2:0.2
           ports:
             - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
